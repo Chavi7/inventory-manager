@@ -16,10 +16,11 @@ import bcrypt
 import qrcode
 from flask import (
     Flask, render_template, request, redirect, url_for, session,
-    flash, jsonify, Response,
+    flash, jsonify, Response, send_file, abort,
 )
 
 from db import get_db, init_db
+from branding import setup_schema as branding_setup_schema, get_brand, validate_logo, csrf_token, valid_csrf, MODES
 from labels import build_label_pdf
 from consumables import adjust_stock, StockError
 
@@ -30,6 +31,8 @@ app.secret_key = os.environ.get("INVENTORY_SECRET_KEY", "dev-only-change-me")
 
 # Ensure the database exists and is seeded before the first request.
 init_db()
+with get_db() as _branding_db:
+    branding_setup_schema(_branding_db)
 
 
 # ---------------------------------------------------------------------------
@@ -66,6 +69,7 @@ def inject_globals():
         "current_role": session.get("role"),
         "current_user": session.get("username"),
         "now_year": datetime.now().year,
+        "branding": _current_brand(),
     }
 
 
@@ -203,6 +207,64 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("login"))
+
+
+def _current_brand():
+    db = get_db()
+    try:
+        return get_brand(db, "INVENTRA", "img/inventra-mark.svg")
+    finally:
+        db.close()
+
+
+@app.route("/branding/logo")
+def branding_logo():
+    db = get_db()
+    try:
+        row = db.execute("SELECT logo, logo_mime FROM branding_settings WHERE id=1").fetchone()
+        if not row or not row["logo"]:
+            abort(404)
+        return send_file(io.BytesIO(row["logo"]), mimetype=row["logo_mime"], max_age=300)
+    finally:
+        db.close()
+
+
+@app.route("/branding", methods=["GET", "POST"])
+@role_required("admin")
+def branding_settings():
+    if request.method == "POST":
+        if not valid_csrf(request.form.get("csrf_token", "")):
+            abort(400)
+        mode = request.form.get("mode", "")
+        company = request.form.get("company_name", "").strip()
+        school = request.form.get("school_name", "").strip()
+        upload = request.files.get("logo")
+        if mode not in MODES or not (1 <= len(company) <= 80) or not (1 <= len(school) <= 80):
+            flash("Choose a mode and enter organization and school names (80 characters max).", "error")
+        else:
+            blob = None
+            mime = None
+            try:
+                if upload and upload.filename:
+                    blob = upload.read(1024 * 1024 + 1)
+                    mime = validate_logo(blob)
+            except ValueError as exc:
+                flash(str(exc), "error")
+                return redirect(url_for("branding_settings"))
+            db = get_db()
+            try:
+                db.execute("UPDATE branding_settings SET mode=?, company_name=?, school_name=? WHERE id=1",
+                           (mode, company, school))
+                if blob is not None:
+                    db.execute("UPDATE branding_settings SET logo=?, logo_mime=? WHERE id=1", (blob, mime))
+                elif request.form.get("remove_logo") == "1":
+                    db.execute("UPDATE branding_settings SET logo=NULL, logo_mime=NULL WHERE id=1")
+                db.commit()
+            finally:
+                db.close()
+            flash("Branding saved for this installation.", "success")
+            return redirect(url_for("branding_settings"))
+    return render_template("branding_settings.html", branding_csrf_token=csrf_token())
 
 
 # ---------------------------------------------------------------------------

@@ -9,10 +9,10 @@
 </head>
 <body class="login-body">
 <div class="login-card">
-  <img src="{{ url_for('static', filename='img/inventra-mark.svg') }}"
-       alt="Inventra" class="login-logo">
-  <h1 class="login-title">INVENTRA</h1>
-  <p class="login-sub">CTEC &middot; First-run setup</p>
+  <img src="{{ branding.logo if branding.logo.startswith('/') else url_for('static', filename=branding.logo) }}"
+       alt="{{ branding.name }}" class="login-logo">
+  <h1 class="login-title">{{ branding.name|upper }}</h1>
+  <p class="login-sub">{{ branding.school }} &middot; First-run setup</p>
 
   <p style="font-size: 0.88rem; margin-bottom: 14px; line-height: 1.45;">
     Welcome. Before anyone can use the app, create the first

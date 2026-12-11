@@ -10,11 +10,11 @@
 <body>
 <header class="topbar">
   <div class="topbar-brand">
-    <img src="{{ url_for('static', filename='img/inventra-mark.svg') }}"
-         alt="Inventra" class="logo">
+    <img src="{{ branding.logo if branding.logo.startswith('/') else url_for('static', filename=branding.logo) }}"
+         alt="{{ branding.name }}" class="logo">
     <div class="brand-text">
-      <span class="brand-name">INVENTRA</span>
-      <span class="brand-sub">ASSET &amp; INVENTORY MANAGEMENT</span>
+      <span class="brand-name">{{ branding.name|upper }}</span>
+      <span class="brand-sub">{{ branding.subtitle }}</span>
     </div>
   </div>
   {% if current_user %}
@@ -41,6 +41,7 @@
     <a href="{{ url_for('categories') }}">Categories</a>
     <a href="{{ url_for('roster') }}">Roster</a>
     <a href="{{ url_for('users') }}">Users</a>
+    <a href="{{ url_for('branding_settings') }}">Branding</a>
   {% endif %}
 </nav>
 {% endif %}
@@ -59,10 +60,10 @@
 </main>
 
 <footer class="footbar">
-  <img src="{{ url_for('static', filename='img/inventra-mark.svg') }}"
+  <img src="{{ branding.logo if branding.logo.startswith('/') else url_for('static', filename=branding.logo) }}"
        alt="" class="foot-logo">
-  <span>Inventra &middot; Asset &amp; Inventory Management &middot;
-        Module 2 &copy; {{ now_year }} CTEC</span>
+  <span>{{ branding.company }} &middot; {{ branding.school }} &middot;
+        Module 2 &copy; {{ now_year }}{% if branding.powered_by %} &middot; Powered by {{ branding.powered_by }}{% endif %}</span>
 </footer>
 
 {% block scripts %}{% endblock %}
