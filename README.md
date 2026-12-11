@@ -2,7 +2,7 @@
 
 # Inventra — CTEC Asset & Inventory Management
 
-**Inventra** is the classroom inventory and asset-tracking application previously named Inventory Manager. It keeps the existing repository name, routes, and deployment configuration.
+**Inventra** is the classroom inventory and asset-tracking application previously named Inventory Manager. The GitHub repository is now named `Chavi7/inventra`; legacy Docker/volume identifiers are retained for deployment compatibility.
 
 
 A simulated-workplace inventory system for the CTEC Computer Engineering / IT
@@ -39,6 +39,7 @@ This does **not** change the fictional workplace model, student employee IDs, da
 ## Table of contents
 
 - [Deployment branding](#deployment-branding)
+- [Repository rename and deployment compatibility](#repository-rename-and-deployment-compatibility)
 - [What it does](#what-it-does)
 - [Install via Portainer (for teachers — easiest path)](#install-via-portainer-for-teachers--easiest-path)
 - [Install via Portainer — Web editor](#install-via-portainer--web-editor)
@@ -104,6 +105,14 @@ This version handles both individually tracked **assets** and quantity-tracked
 
 ---
 
+## Repository rename and deployment compatibility
+
+The GitHub repository was renamed from `Chavi7/inventory-manager` to `Chavi7/inventra`. The **repository URL** for new source builds is now `https://github.com/Chavi7/inventra`. The GitHub Actions publishing workflow derives its image name from the repository, so **new** prebuilt releases are published as `ghcr.io/chavi7/inventra:latest` (verify the package is public and published before redeploying).
+
+**Existing classrooms:** keep the current Portainer stack name `inventory-manager`, container name `inventory-manager`, persistent Docker volume `inventory-data`, database path `/data/inventory.db`, and shared network `ctec-net`. Those names have deliberately **not** been renamed; changing a stack or volume name can create a fresh empty database. If using Portainer's Git repository build method, update its Repository URL to the new path. If using the web editor, update **only** the image reference to `ghcr.io/chavi7/inventra:latest` while retaining the existing volumes and settings. Back up the database before redeploying. Do **not** use `docker compose down -v`.
+
+---
+
 ## Install via Portainer (for teachers — easiest path)
 
 This is the recommended path for the classroom deployment on the lab server.
@@ -112,7 +121,7 @@ It builds the app straight from this GitHub repository.
 1. In Portainer, open **Stacks** and click **Add stack**.
 2. Give the stack a name, for example `inventory-manager`.
 3. Under **Build method**, choose **Repository**.
-4. **Repository URL:** `https://github.com/Chavi7/inventory-manager`
+4. **Repository URL:** `https://github.com/Chavi7/inventra`
 5. **Repository reference:** `refs/heads/main`
 6. **Compose path:** `compose.yml`
 7. Before deploying, open the **Environment variables** section (or edit the
@@ -173,8 +182,8 @@ compose file instead of tracking `:latest` if you want stability over recency.
 For a server with Docker and Docker Compose but no Portainer:
 
 ```bash
-git clone https://github.com/Chavi7/inventory-manager.git
-cd inventory-manager
+git clone https://github.com/Chavi7/inventra.git
+cd inventra
 ```
 
 Open `compose.yml` and set a real `INVENTORY_SECRET_KEY`. Then:
@@ -232,8 +241,8 @@ For working on the code, or testing on a laptop without Docker. Requires
 Python 3.
 
 ```bash
-git clone https://github.com/Chavi7/inventory-manager.git
-cd inventory-manager
+git clone https://github.com/Chavi7/inventra.git
+cd inventra
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt

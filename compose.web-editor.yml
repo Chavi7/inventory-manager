@@ -1,6 +1,6 @@
-# INVENTORY MANAGER - web-editor deployment (pre-built image from GHCR)
+# INVENTRA - web-editor deployment (pre-built image from GHCR)
 #
-# This file is for installing the Inventory Manager WITHOUT cloning the repo
+# This file is for installing Inventra WITHOUT cloning the repo
 # or building anything. It pulls a ready-made image from GitHub Container
 # Registry.
 #
@@ -15,12 +15,15 @@
 # To update later: Stacks -> inventory-manager -> "Pull and redeploy"
 # (pull_policy: always means it fetches the newest image automatically)
 #
+# IMAGE MIGRATION: After renaming the GitHub repo, new releases publish as
+# ghcr.io/chavi7/inventra. Keep the existing inventory-data volume, container
+# name and Portainer stack name; do NOT use docker compose down -v.
 # NOTE: This differs from compose.yml, which BUILDS the image from source.
 # This one DOWNLOADS a pre-built image instead.
 
 services:
   inventory:
-    image: ghcr.io/chavi7/inventory-manager:latest
+    image: ghcr.io/chavi7/inventra:latest
     container_name: inventory-manager
     restart: unless-stopped
     pull_policy: always
