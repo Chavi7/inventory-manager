@@ -1,4 +1,9 @@
-# INVENTORY MANAGER — CTEC
+<p align="center"><img src="docs/inventra-banner.svg" alt="Inventra — Asset & Inventory Management" width="100%"></p>
+
+# Inventra — CTEC Asset & Inventory Management
+
+**Inventra** is the classroom inventory and asset-tracking application previously named Inventory Manager. It keeps the existing repository name, routes, and deployment configuration.
+
 
 A simulated-workplace inventory system for the CTEC Computer Engineering / IT
 classroom. Students track classroom hardware — laptops, tools, components — and
@@ -45,7 +50,7 @@ checked out. (Sample data — all student names are fictional.)*
 
 ## What it does
 
-The Inventory Manager is a classroom tool, not an official asset system. **It
+Inventra is a classroom tool, not an official asset system. **It
 does not replace, sync with, or report to any district or school asset
 database.** It is a self-contained teaching app: a place for students to
 practice the real-world skill of inventory management in a low-stakes,
