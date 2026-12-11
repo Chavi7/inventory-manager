@@ -9,10 +9,10 @@
 </head>
 <body class="login-body">
 <div class="login-card">
-  <img src="{{ url_for('static', filename='img/inventra-mark.svg') }}"
-       alt="Inventra" class="login-logo">
-  <h1 class="login-title">INVENTRA</h1>
-  <p class="login-sub">Asset &amp; Inventory Management &middot; CTEC</p>
+  <img src="{{ branding.logo if branding.logo.startswith('/') else url_for('static', filename=branding.logo) }}"
+       alt="{{ branding.name }}" class="login-logo">
+  <h1 class="login-title">{{ branding.name|upper }}</h1>
+  <p class="login-sub">{{ branding.subtitle }}</p>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
