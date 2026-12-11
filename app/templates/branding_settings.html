@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Branding Settings · Inventra</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head><body>
+<main class="content"><section style="max-width:720px;margin:2rem auto;padding:2rem;background:#142136;color:#fff;border-radius:12px">
+<h1>Branding Settings</h1><p>Customize this deployment without changing the Inventra product identity on GitHub.</p>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<p class="flash flash-{{ category }}">{{ message }}</p>{% endfor %}{% endwith %}
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ branding_csrf_token }}">
+<label for="mode">Display mode</label><select name="mode" id="mode" style="display:block;width:100%;margin:.5rem 0 1rem;padding:.5rem">
+{% for value, label in [('product','Inventra product branding'),('organization','Organization/company branding'),('combined','Organization with Powered by Inventra')] %}<option value="{{ value }}" {% if branding.mode == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<label for="company_name">Company / organization name</label><input id="company_name" name="company_name" type="text" required maxlength="80" value="{{ branding.company }}">
+<label for="school_name">School name</label><input id="school_name" name="school_name" type="text" required maxlength="80" value="{{ branding.school }}">
+<label for="logo">Custom logo (PNG/JPEG, maximum 1 MB)</label><input id="logo" name="logo" type="file" accept="image/png,image/jpeg">
+{% if branding.custom_logo %}<label><input type="checkbox" name="remove_logo" value="1"> Remove uploaded logo</label>{% endif %}
+<p>With no upload, organization mode uses the existing Dragon Technologies logo.</p><button type="submit" class="btn btn-primary">Save branding</button>
+</form><p><a href="{{ url_for('dashboard') }}">Back to dashboard</a></p></section></main></body></html>
